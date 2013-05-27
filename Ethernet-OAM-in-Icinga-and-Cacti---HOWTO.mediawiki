@@ -1,0 +1,249 @@
+===1. Prerequisites and dependencies===
+====Icinga====
+
+Icinga is an enterprise grade open source monitoring system which keeps watch over a network and any conceivable network resource, notifies the user of errors and recoveries, and generates performance data for reporting. Scalable and extensible, Icinga can monitor complex, large environments across dispersed locations. Icinga is licensed under GPL V2 and is free to use, distribute and modify.
+
+Icinga is a fork of the Nagios platform. It was created by people from the Nagios community who were displeased with the direction that Nagios was developing. Mainly the lack of development on the core application was reason for people to initiate the development of Icinga.
+A quickstart guide, including installation instructions can be found on: http://docs.icinga.org/latest/en/quickstart-icinga.html
+
+====Cacti====
+
+Cacti is a complete frontend to RRDTool, it stores all of the necessary information to create graphs and populate them with data in a MySQL database. The frontend is completely PHP driven. Along with being able to maintain Graphs, Data Sources, and Round Robin Archives in a database, cacti handles the data gathering. There is also SNMP support for those used to creating traffic graphs with MRTG.
+A complete manual can be found at: http://www.cacti.net/downloads/docs/html/index.html
+
+====net-snmp + OAM mibs====
+
+To install net-snmp, use the following command:<br>
+<code>yum install net-snmp net-snmp-libs net-snmp-utils net-snmp-devel</code>
+
+The MIBs related to Ethernet OAM must be placed in a folder which is in the search path for net-snmp.
+
+To find the default mib folders, issue the following command:
+```shell
+[erikr@inflow /]$ net-snmp-config --default-mibdirs  
+/home/erikr/.snmp/mibs:/usr/share/snmp/mibs
+```
+
+IEEE8021-CFM-MIB.mib                 
+IEEE8021-CFM-V2-MIB.mib              
+IEEE8021-TC-MIB.mib 
+WWP-LEOS-CFM-MIB.my
+
+copy necessary mibs to <code>/usr/share/mibs/site</code>
+
+====Python net-snmp bindings====
+
+The Icinga plugin is written in Python and makes use of the Python net-snmp bindings.
+These can be installed by using the following command:
+
+On Fedora / CentOS 
+<code>sudo yum install net-snmp-python</code>
+
+on Ubuntu / Debian:
+<code>sudo apt-get install libsnmp-base libsnmp-python libsnmp15 snmp</code>
+
+===2. Icinga config example===
+
+
+====Using the configuration file====
+Icinga works with configuration files which contain the information needed to define monitoring services.
+Configuration files can be added to the configuration directory of Icinga. The location differs per solution.
+For example it can be located at <code>/usr/local/icinga/etc/</code> or <code>/etc/icinga</code>. You can use the <code>whereis icinga</code> command to find out where Icinga is located.
+Any additional files can be added to the configuration by specifying them in the icinga.cfg global configuration file.
+For example you can add our file with the following statement:
+<code>cfg_file=/usr/local/icinga/etc/objects/eth-oam.cfg</code><br>
+Note: normally there is a seperate 'objects' folder where configruation files related to objects go.
+ 
+This example configuration file has four elements:
+
+{|
+
+|| Host definition || Specifies information about the host that is being monitored
+|-
+|| Host_group definition || groups all hosts in a single group.
+|-
+|| Service definition || Specifies information about what service checks are to be initiated by the host.
+|-
+|| Check command definition || Specifies the command-line call to the plugin, including arguments, which is used by the service.
+|}
+
+====eth-oam.cfg Example configuration file====
+```shell
+# HOST DEFINITIONS
+
+define host{
+    use                   generic-switch                     ; Inherit default values from a template
+    host_name             nge-2.lighthouse.sara.nl           ; The name we're giving to this switch
+    alias                 SURFsara CIENA 3960 NGE-1          ; A longer name associated with the switch
+    address               10.0.102.11                        ; IP address of the switch
+    hostgroups            TNC2013_DEMO                       ; Host groups this switch is associated with
+}
+
+define host{
+   use                    generic-switch      
+   host_name              oam-nid1.lighthouse.sara.nl 
+   alias                  SURFsara Overture ISG24 bridge
+   address                10.0.102.9   
+   hostgroups             TNC2013_DEMO   
+}
+
+# HOST GROUP DEFINITIONS
+
+define hostgroup{
+   hostgroup_name         TNC2013_DEMO                       ; The name of the hostgroup
+   alias                  TNC2013 DEMO                       ; Long name of the group
+}
+
+# SERVICE DEFINITIONS
+
+define service{
+   use                    generic-service                    ; Inherit values from a template
+   host_name              oam-nid1.lighthouse.sara.nl        ; The name of the host the service is associated with
+   service_description    check_cfm_state_8021ag             ; The service description
+   check_command          check_cfm_state_8021ag!TNCDEMO!872 ; The command used to monitor the service
+   normal_check_interval  5                                  ; Check the service every 5 minutes under normal conditions
+   retry_check_interval   1                                  ; Re-check the service every minute until its final/hard state is determined
+}
+
+define service{
+    use                   generic-service 
+    host_name             nge-2.lighthouse.sara.nl     
+    service_description   check_cfm_state_ciena          
+    check_command         check_cfm_state_ciena!TNCDEMO!871      
+    normal_check_interval 5               
+    retry_check_interval  1              
+}
+
+# CHECKCOMMAND DEFINITIONS
+
+define command {
+    command_name          check_cfm_state_ciena
+    command_line          $USER1$/plugins-sara/check_cfm_state_ciena.py -v 2 -c $ARG1$ -m $ARG2$ $HOSTADDRESS$
+}
+
+define command {
+   command_name           check_cfm_state_8021ag
+   command_line           $USER1$/plugins-sara/check_cfm_state_8021ag.py -c $ARG1$ -m $ARG2$ $HOSTADDRESS$
+}
+```
+
+
+===3. Icinga plugin documentation===
+====Overview:====
+The Ethernet OAM Icinga plugin can be used to monitor the state of CCM messages, related to specific MEP's.
+It will detect if there are any of the alarm flags set, and if the port and interface TLV's are 'Up'.
+
+The plugin does not provide continuous checking of the CCM state, since the nature of Icinga is to poll only once in a while.
+This means if there is an alarm occurring just between two polls, this is not detected.
+
+There are two implementations of the script, which are functionally almost the same:
+
+- check_cfm_state_8021ag.py
+
+This implementation makes use of the standardized 802.1ag SNMP MIB.
+It has been tested on a number of devices from different vendors.
+
+- check_cfm_state_ciena.py
+
+This implementation makes use of a more or less proprietary Ciena MIB. This MIB is not freely available and should be acquired from Ciena.
+It has been tested on a Ciena 3960.
+
+====Usage:====
+
+To see all possible flags, issue the `--help` option:
+```shell
+[erikr@inflow plugins-sara]$ ./check_cfm_state_8021ag.py --help
+Usage: check_cfm_state_8021ag.py [options] hostname
+
+Options:
+  -h, --help            show this help message and exit
+  -v SNMP_VERSION, --version=SNMP_VERSION
+                        Use specific SNMP version default = 1
+  -p PORT, --port=PORT  SNMP port default = 161
+  -c COMMUNITY, --community=COMMUNITY
+                        SNMP community
+  -m LIST, --mep=LIST   comma separated list to specify remote MEPs to
+                        monitor, (all = all available MEPs)
+```
+<code>-h / --help</code>
+This option shows the above listed help message.
+
+<code>-v / --version</code>
+This option specifies the SNMP version, when omitted it uses version 1 as default. Valid options are '1' or '2'.
+
+<code>-p / --port</code>
+This option allows you to override the default UDP 161 port for SNMP.
+
+<code>-c / --community</code>
+This option specifies the SNMP community of the device you want to query. This option is mandatory.
+
+<code>-m / --mep</code>
+This option allows you to specify a single or a list of remote MEP's which should be monitored by the plugin. A list can be created by using comma's between the individual meps:<br>
+
+Single MEP: <code>--mep 800</code><br>
+List of MEPs: <code>--mep 800,810,830</code><br>
+All MEP's: <code>--mep all</code><br>
+<br>
+You can also query all detected remote MEP's using the <code>--mep all</code> option. This will detect the status of all found meps. However if the plugin cannot retrieve data for one of the meps, it will not generate any 'NO DATA' message, since the MEP was not specifically mentioned.                      
+This option is mandatory.<br>
+
+
+====Results:====
+When the script finishes it will return an errorstate code which is used by Icinga to detect the service state.
+The script will return 0 ('OK') if there are no issues. The script wil return 1 ('WARNING') if there are problems detected with one ore more MEP's.
+ 
+Result without issues:
+```shell
+[erikr@inflow plugins-sara]$ ./check_cfm_state_8021ag.py -c TNCDEMO -m 875 10.0.102.99
+Remote MEP 875  OK - Level 7 MAID: md7_TNCDEMO          
+```
+<br>
+Result with some reported alarms: 
+```shell
+[erikr@inflow plugins-sara]$ ./check_cfm_state_8021ag.py -c TNCDEMO -m 2022 10.0.102.99
+Remote MEP 2022 WARNING - Level 3 MAID: mdv2002_mav2002       -- Remote MEP State Error Detected! -- 
+```
+<br>
+This shows that the remote MEP 2022 has a 'Remote MEP State Error'
+<br>
+
+
+===4. Cacti template.===
+ a. The short way: import the template
+ b. Setup template manually
+
+===5. Some issues===
+====MRV====
+
+====Ciena MIB problem====
+
+During implementation it was discovered that the WWP-LEOS-CFM-MIB.my did not response to SNMP queries. It turned out that our MEP ID's were higher than 100. This was in conflict with the wwpLeosCfmRemoteMEPID range value defined in the MIB. This was set to 'Unsigned32 (1..100)' at line 2959. When it was adjusted to 'Unsigned32 (1..8192)'. SNMP response messages were received normally.
+
+====Cacti template import issue====
+
+If you get the error in subject importing a template, simply edit <code>/var/www/cacti/include/global_array.php</code>, at line 558 add a comma at the end
+<code>"0.8.7i" => "0023",</code>
+and after it add a new line
+<code>"0.8.8" => "0024"</code>
+This should resolve the problem.
+
+
+===6. SNMP / OAM configuration example for Ciena 3960===
+===7. SNMP / OAM configuration example for Overture 24===
+
+===8. Tested equipment===
+
+===9. terms and abbreviations===
+
+===10. references.===
+
+Icinga, Why a fork: https://www.icinga.org/faq/why-a-fork/
+Icinga Quickstart guide: http://docs.icinga.org/latest/en/quickstart-icinga.html
+Cacti manual http://www.cacti.net/downloads/docs/html/index.html
+
+ITU - T G.8013/Y.1731 OAM functions and mechanisms for Ethernet based networks http://www.itu.int/rec/dologin_pub.asp?lang=e&id=T-REC-Y.1731-201107-I!!PDF-E&type=items
+
+IEEE Std 802.1agTM-2007 IEEE Standard for Local and metropolitan area networks
+Virtual Bridged Local Area Networks Amendment 5: Connectivity Fault Management
+http://standards.ieee.org/getieee802/download/802.1ag-2007.pdf
+
