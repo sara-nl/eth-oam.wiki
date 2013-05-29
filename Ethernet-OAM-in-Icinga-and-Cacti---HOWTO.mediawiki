@@ -213,8 +213,22 @@ This shows that the remote MEP 2022 has a 'Remote MEP State Error'
  b. Setup template manually
 
 ===5. Some issues===
-====MRV====
+====Overture 24====
+The initial version of the Overture firmware which we used had a bug, which caused that no CCM messages were processed by the CPU. This was initially fixed by reverting to an older Firmware. Later on Overture released an update which fixed the problem.
 
+{|
+! Overture firmware version !! CCM issue
+|-
+|| 4.9.1 || No issue
+|-
+|| 4.9.2.1 || YES
+|-
+|| 4.9.3.1 || No issue
+|}
+
+====MRV====
+The MRV device that we use currently has an issue, which does not correctly display the MA name correctly when querying it in SNMP. Instrad of displaying the name, it displays the oid leaf index of the MA. This still needs to be further investigated.
+ 
 ====Ciena MIB problem====
 
 During implementation it was discovered that the WWP-LEOS-CFM-MIB.my did not response to SNMP queries. It turned out that our MEP ID's were higher than 100. This was in conflict with the wwpLeosCfmRemoteMEPID range value defined in the MIB. This was set to 'Unsigned32 (1..100)' at line 2959. When it was adjusted to 'Unsigned32 (1..8192)'. SNMP response messages were received normally.
