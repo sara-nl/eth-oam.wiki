@@ -23,13 +23,20 @@ To find the default mib folders, issue the following command:
 [erikr@inflow /]$ net-snmp-config --default-mibdirs  
 /home/erikr/.snmp/mibs:/usr/share/snmp/mibs
 ```
+The following MIBs are required for the Icinga plugin:
 
-IEEE8021-CFM-MIB.mib                 
-IEEE8021-CFM-V2-MIB.mib              
-IEEE8021-TC-MIB.mib 
-WWP-LEOS-CFM-MIB.my
+*IEEE8021-CFM-MIB.mib                 
+*IEEE8021-CFM-V2-MIB.mib              
+*IEEE8021-TC-MIB.mib 
 
-copy necessary mibs to <code>/usr/share/mibs/site</code>
+These can be found at: http://www.ieee802.org/1/files/public/MIBs/ <br>
+For the Ciena version of the plugin, the following MIB is required:<br>
+
+*WWP-LEOS-CFM-MIB.my
+
+Unfortunately this MIB is not available publicly.
+ 
+copy necessary mibs to <code>/usr/share/mibs/site</code> or any other directory which is accessible by Icinga and net-snmp.
 
 ====Python net-snmp bindings====
 
@@ -46,13 +53,13 @@ on Ubuntu / Debian:
 
 
 ====Using the configuration file====
-Icinga works with configuration files which contain the information needed to define monitoring services.
-Configuration files can be added to the configuration directory of Icinga. The location differs per solution.
-For example it can be located at <code>/usr/local/icinga/etc/</code> or <code>/etc/icinga</code>. You can use the <code>whereis icinga</code> command to find out where Icinga is located.
-Any additional files can be added to the configuration by specifying them in the icinga.cfg global configuration file.
-For example you can add our file with the following statement:
+Icinga works with configuration files which contain the information needed to define monitoring services.<br>
+Configuration files can be added to the configuration directory of Icinga. The location differs per solution.<br>
+For example it could be located at <code>/usr/local/icinga/etc/</code> or <code>/etc/icinga</code>.<br> You can use the <code>whereis icinga</code> command to find out where Icinga is located.
+Any additional files can be added to the configuration by specifying them in the icinga.cfg global configuration file.For example you can add our file with the following statement:
 <code>cfg_file=/usr/local/icinga/etc/objects/eth-oam.cfg</code><br>
-Note: normally there is a seperate 'objects' folder where configruation files related to objects go.
+Note: normally there is a seperate 'objects' folder where configuration files related to objects go.<br>
+After updating the file, Icinga has to be reloaded. This can be done with <code>sudo /etc/init.d/icinga reload</code>.
  
 This example configuration file has four elements:
 
@@ -138,12 +145,12 @@ This means if there is an alarm occurring just between two polls, this is not de
 
 There are two implementations of the script, which are functionally almost the same:
 
-- check_cfm_state_8021ag.py
+*check_cfm_state_8021ag.py
 
 This implementation makes use of the standardized 802.1ag SNMP MIB.
 It has been tested on a number of devices from different vendors.
 
-- check_cfm_state_ciena.py
+*check_cfm_state_ciena.py
 
 This implementation makes use of a more or less proprietary Ciena MIB. This MIB is not freely available and should be acquired from Ciena.
 It has been tested on a Ciena 3960.
@@ -203,8 +210,7 @@ Result with some reported alarms:
 [erikr@inflow plugins-sara]$ ./check_cfm_state_8021ag.py -c TNCDEMO -m 2022 10.0.102.99
 Remote MEP 2022 WARNING - Level 3 MAID: mdv2002_mav2002       -- Remote MEP State Error Detected! -- 
 ```
-<br>
-This shows that the remote MEP 2022 has a 'Remote MEP State Error'
+This shows that the remote MEP 2022 has a 'Remote MEP State Error'.
 <br>
 
 
