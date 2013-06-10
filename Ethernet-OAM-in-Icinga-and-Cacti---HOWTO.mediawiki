@@ -253,17 +253,27 @@ This should resolve the problem.
 
 ===8. Tested equipment===
 
+{|
+!Device !! Firmware version !! Manufacturer URL
+|-
+||Ciena 3960 || saos-06-09-01-0108<br>saos-06-09-00-0242	 || http://www.ciena.com/products/3960/
+|-
+||Fujitsu FDX2400M-TE-S || AEN_5.5_26203 || tbd.
+|-
+||MRV OptiSwitch 904 || 2_1_9B || http://www.mrv.com/product/MRV-OS-OS904-MBH
+|-
+|| Overture-24 || AEN_4.9.1<br>AEN_4.9.3.2.1 (issue found!)<br>AEN_4.9.3.1 || tbd.
+|}
+
 ===9. terms and abbreviations===
 
 ===10. references.===
 
-Icinga, Why a fork: https://www.icinga.org/faq/why-a-fork/
-Icinga Quickstart guide: http://docs.icinga.org/latest/en/quickstart-icinga.html
-Cacti manual http://www.cacti.net/downloads/docs/html/index.html
+*Icinga, Why a fork: https://www.icinga.org/faq/why-a-fork/
+*Icinga Quickstart guide: http://docs.icinga.org/latest/en/quickstart-icinga.html
+*Cacti manual http://www.cacti.net/downloads/docs/html/index.html
 
-ITU - T G.8013/Y.1731 OAM functions and mechanisms for Ethernet based networks http://www.itu.int/rec/dologin_pub.asp?lang=e&id=T-REC-Y.1731-201107-I!!PDF-E&type=items
+*ITU - T G.8013/Y.1731 OAM functions and mechanisms for Ethernet based networks http://www.itu.int/rec/dologin_pub.asp?lang=e&id=T-REC-Y.1731-201107-I!!PDF-E&type=items
 
-IEEE Std 802.1agTM-2007 IEEE Standard for Local and metropolitan area networks
-Virtual Bridged Local Area Networks Amendment 5: Connectivity Fault Management
-http://standards.ieee.org/getieee802/download/802.1ag-2007.pdf
+*IEEE Std 802.1agTM-2007 IEEE Standard for Local and metropolitan area networks; Virtual Bridged Local Area Networks Amendment 5: Connectivity Fault Management http://standards.ieee.org/getieee802/download/802.1ag-2007.pdf
 
