@@ -277,7 +277,10 @@ This should resolve the problem.
 ===7. Configuration examples ===
 ====7.1 SNMP / OAM configuration for Ciena 3960====
 ====7.2 SNMP / OAM configuration example for Overture 24====
+The Overture ISG 24 can be configured through CLI or webGUI.
 ====7.3 Netconf / OAM configuration example for Juniper EX4200====
+This example creates a MEP with number 888 in the maintenance domain md7 with association TNCDEMO.
+It sens out CCM frames in an interval of 100 milliseconds. It also transmits the port-status and interface-status TLVs.
 ```shell
 {master:0}[edit protocols oam ethernet connectivity-fault-management]
 erikr@ex4200# show
@@ -307,8 +310,13 @@ set protocols oam ethernet connectivity-fault-management maintenance-domain md7 
 set protocols oam ethernet connectivity-fault-management maintenance-domain md7 maintenance-association TNCDEMO mep 888 direction down
 set protocols oam ethernet connectivity-fault-management maintenance-domain md7 maintenance-association TNCDEMO mep 888 auto-discovery
 ```
+There are various CLI commands to monitor the state of the MEP.
+Some examples:
+```shell
 
 ===8. Tested equipment===
+
+The following devices were tested succesfully. It does not mean that other versions and other vendors will not work.
 
 {|
 !Device !! Firmware version !! Manufacturer URL
