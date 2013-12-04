@@ -388,9 +388,24 @@ set protocols oam ethernet connectivity-fault-management maintenance-domain md7 
 set protocols oam ethernet connectivity-fault-management maintenance-domain md7 maintenance-association TNCDEMO mep 888 auto-discovery
 ```
 There are various CLI commands to monitor the state of the MEP.
-Some examples:
+This is an example of a commonly used command:
 ```shell
+erikr@ex4200> show oam ethernet connectivity-fault-management mep-database maintenance-domain md7 maintenance-association TNCDEMO remote-mep 875 
+Maintenance domain name: md7, Format: string, Level: 7
+  Maintenance association name: TNCDEMO, Format: string
+  Continuity-check status: enabled, Interval: 100ms
+  MEP identifier: 888, Direction: down, MAC address: b0:a8:6e:0d:1f:03
+  Auto-discovery: enabled, Priority: 0
+  Interface name: ge-0/0/0.0, Interface status: Active, Link status: Up
 
+  Remote MEP identifier: 875, State: ok
+    MAC address: 00:03:18:82:22:13, Type: Learned
+    Interface: ge-0/0/0.0
+    Last flapped: Never
+    Remote defect indication: true
+    Port status TLV: up
+    Interface status TLV: up
+```
 ===8. Tested equipment===
 
 The following devices were tested succesfully. It does not mean that other versions and other vendors will not work.
@@ -464,6 +479,8 @@ The following devices were tested succesfully. It does not mean that other versi
 |-
 || MEP || Maintenance End Point
 |-
+|| MIB || Management Information Base
+|-
 || MIP || Maintenance Intermediate Point
 |-
 || ms || Millisecond
@@ -472,7 +489,11 @@ The following devices were tested succesfully. It does not mean that other versi
 |-
 || RDI || Remote Defect Indication
 |-
+|| RTA || Round Trip Average
+|-
 || SNMP || Simple Network Management Protocol
+|-
+|| SSH || Secure shell
 |-
 || TLV || Time, Length, Value
 |- 
