@@ -49,13 +49,117 @@ On Fedora / CentOS
 on Ubuntu / Debian:
 <code>sudo apt-get install libsnmp-base libsnmp-python libsnmp15 snmp</code>
 
-===2. Icinga config example===
+
+===3. Icinga plugin documentation===
+
+The Ethernet OAM Icinga plugin consists of a number of scripts, which can be used to check several OAM features of supported devices. 
+
+====3.1 Loopback check script====
+tbd
+====3.2 Linktrace check script====
+tbd
+====3.3 Continuity check script====
+The check_cfm_state scripts can be used to monitor the state of CCM messages, related to specific MEPs.
+It will detect if there are any of the alarm flags set, and if the port and interface TLVs are 'Up'.
+The scripts do not provide continuous checking of the CCM state, since the nature of Icinga is to poll only once in a while.
+This means if there is an alarm occurring just between two polls, this is not detected.
+
+There are currently three implementations of the script, which are functionally almost the same:
+
+*check_cfm_state_8021ag.py
+
+This implementation supports any device which makes use of the standardized 802.1ag SNMP MIB.
+It has been tested on a number of devices from different vendors.
+
+*check_cfm_state_ciena.py
+
+This implementation makes use of a more or less proprietary Ciena MIB. This MIB is not freely available and should be acquired from Ciena.
+It has been tested on a Ciena 3960.
+
+*check_cfm_state_juniper.py
+This implementation supports the Juniper Ex4200 switch. It makes use of the Netconf protocol to retrieve OAM related information from the device. Juniper currently has no 802.1ag SNMP support. This is expected in Q2 2014.
+
+====3.3.1 Usage check_cfm_state_8021ag.py and check_cfm_state_ciena.py:====
+
+To see all possible flags, issue the `--help` option:
+```shell
+$ ./check_cfm_state_8021ag.py --help
+Usage: check_cfm_state_8021ag.py [options] hostname
+
+Options:
+  -h, --help            show this help message and exit
+  -v SNMP_VERSION, --version=SNMP_VERSION
+                        Use specific SNMP version default = 1
+  -p PORT, --port=PORT  SNMP port default = 161
+  -c COMMUNITY, --community=COMMUNITY
+                        SNMP community
+  -m LIST, --mep=LIST   comma separated list to specify remote MEPs to
+                        monitor, (all = all available MEPs)
+```
+<code>-h / --help</code>
+This option shows the above listed help message.
+
+<code>-v / --version</code>
+This option specifies the SNMP version, when omitted it uses version 1 as default. Valid options are '1' or '2'.
+
+<code>-p / --port</code>
+This option allows you to override the default UDP 161 port for SNMP.
+
+<code>-c / --community</code>
+This option specifies the SNMP community of the device you want to query. This option is mandatory.
+
+<code>-m / --mep</code>
+This option allows you to specify a single or a list of remote MEPs which should be monitored by the plugin. A list can be created by using commas between the individual meps:<br>
+
+Single MEP: <code>--mep 800</code><br>
+List of MEPs: <code>--mep 800,810,830</code><br>
+All MEPs: <code>--mep all</code><br>
+<br>
+You can also query all detected remote MEPs using the <code>--mep all</code> option. This will detect the status of all found meps. However if the plugin cannot retrieve data for one of the meps, it will not generate any 'NO DATA' message, since the MEP was not specifically mentioned.                      
+This option is mandatory.<br>
+
+====3.3.2 Usage check_cfm_state_juniper.py:====
+To see all possible flags, issue the `--help` option:
+```shell
+$ ./check_cfm_state_juniper.py --help
+Usage: check_cfm_state_juniper.py [options] hostname
+
+Options:
+  -h, --help            show this help message and exit
+  -P PORT, --port=PORT  NETconf port default = 22
+  -u USERNAME, --username=USERNAME
+                        ssh username
+  -p password, --password=password
+                        ssh password (can be ommited when using remote ssh
+                        key)
+  -m LIST, --mep=LIST   comma separated list to specify remote MEPs to
+                        monitor, (all = all available MEPs)
+```
 
 
-====Using the configuration file====
+====3.3.3 Results:====
+When the script finishes it will return an errorstate code which is used by Icinga to detect the service state.
+The script will return 0 ('OK') if there are no issues. The script wil return 1 ('WARNING') if there are problems detected with one ore more MEPs.
+ 
+Result without issues:
+```shell
+$ ./check_cfm_state_8021ag.py -c TNCDEMO -m 875 10.0.102.99
+Remote MEP 875  OK - Level 7 MAID: md7_TNCDEMO          
+```
+<br>
+Result with some reported alarms: 
+```shell
+$ ./check_cfm_state_8021ag.py -c TNCDEMO -m 2022 10.0.102.99
+Remote MEP 2022 WARNING - Level 3 MAID: mdv2002_mav2002       -- Remote MEP State Error Detected! -- 
+```
+This shows that the remote MEP 2022 has a 'Remote MEP State Error'.
+<br>
+
+===4. Configuring Icinga to use the OAM plugin scripts===
+
 Icinga works with configuration files which contain the information needed to define monitoring services.<br>
-Configuration files can be added to the configuration directory of Icinga. The location differs per solution.<br>
-For example it could be located at <code>/usr/local/icinga/etc/</code> or <code>/etc/icinga</code>.<br> You can use the <code>whereis icinga</code> command to find out where Icinga is located.
+Configuration files can be added to the configuration directory of Icinga. The location differs per implementation.<br>
+Possible locations are <code>/usr/local/icinga/etc/</code> or <code>/etc/icinga</code>.<br> You can use the <code>whereis icinga</code> command to find out where Icinga is located.
 Any additional files can be added to the configuration by specifying them in the icinga.cfg global configuration file.For example you can add our file with the following statement:
 <code>cfg_file=/usr/local/icinga/etc/objects/eth-oam.cfg</code><br>
 Note: normally there is a seperate 'objects' folder where configuration files related to objects go.<br>
@@ -135,91 +239,13 @@ define command {
 ```
 
 
-===3. Icinga plugin documentation===
-====Overview:====
-The Ethernet OAM Icinga plugin can be used to monitor the state of CCM messages, related to specific MEPs.
-It will detect if there are any of the alarm flags set, and if the port and interface TLVs are 'Up'.
 
-The plugin does not provide continuous checking of the CCM state, since the nature of Icinga is to poll only once in a while.
-This means if there is an alarm occurring just between two polls, this is not detected.
-
-There are two implementations of the script, which are functionally almost the same:
-
-*check_cfm_state_8021ag.py
-
-This implementation makes use of the standardized 802.1ag SNMP MIB.
-It has been tested on a number of devices from different vendors.
-
-*check_cfm_state_ciena.py
-
-This implementation makes use of a more or less proprietary Ciena MIB. This MIB is not freely available and should be acquired from Ciena.
-It has been tested on a Ciena 3960.
-
-====Usage:====
-
-To see all possible flags, issue the `--help` option:
-```shell
-[erikr@inflow plugins-sara]$ ./check_cfm_state_8021ag.py --help
-Usage: check_cfm_state_8021ag.py [options] hostname
-
-Options:
-  -h, --help            show this help message and exit
-  -v SNMP_VERSION, --version=SNMP_VERSION
-                        Use specific SNMP version default = 1
-  -p PORT, --port=PORT  SNMP port default = 161
-  -c COMMUNITY, --community=COMMUNITY
-                        SNMP community
-  -m LIST, --mep=LIST   comma separated list to specify remote MEPs to
-                        monitor, (all = all available MEPs)
-```
-<code>-h / --help</code>
-This option shows the above listed help message.
-
-<code>-v / --version</code>
-This option specifies the SNMP version, when omitted it uses version 1 as default. Valid options are '1' or '2'.
-
-<code>-p / --port</code>
-This option allows you to override the default UDP 161 port for SNMP.
-
-<code>-c / --community</code>
-This option specifies the SNMP community of the device you want to query. This option is mandatory.
-
-<code>-m / --mep</code>
-This option allows you to specify a single or a list of remote MEPs which should be monitored by the plugin. A list can be created by using commas between the individual meps:<br>
-
-Single MEP: <code>--mep 800</code><br>
-List of MEPs: <code>--mep 800,810,830</code><br>
-All MEPs: <code>--mep all</code><br>
-<br>
-You can also query all detected remote MEPs using the <code>--mep all</code> option. This will detect the status of all found meps. However if the plugin cannot retrieve data for one of the meps, it will not generate any 'NO DATA' message, since the MEP was not specifically mentioned.                      
-This option is mandatory.<br>
-
-
-====Results:====
-When the script finishes it will return an errorstate code which is used by Icinga to detect the service state.
-The script will return 0 ('OK') if there are no issues. The script wil return 1 ('WARNING') if there are problems detected with one ore more MEPs.
- 
-Result without issues:
-```shell
-[erikr@inflow plugins-sara]$ ./check_cfm_state_8021ag.py -c TNCDEMO -m 875 10.0.102.99
-Remote MEP 875  OK - Level 7 MAID: md7_TNCDEMO          
-```
-<br>
-Result with some reported alarms: 
-```shell
-[erikr@inflow plugins-sara]$ ./check_cfm_state_8021ag.py -c TNCDEMO -m 2022 10.0.102.99
-Remote MEP 2022 WARNING - Level 3 MAID: mdv2002_mav2002       -- Remote MEP State Error Detected! -- 
-```
-This shows that the remote MEP 2022 has a 'Remote MEP State Error'.
-<br>
-
-
-===4. Cacti template.===
+===5. Cacti template.===
  a. The short way: import the template
  b. Setup template manually
 
-===5. Some issues===
-====Overture 24====
+===6. Some issues===
+====6.1 Overture 24====
 The initial version of the Overture firmware which we used had a bug, which caused that no CCM messages were processed by the CPU. This was initially fixed by reverting to an older Firmware. Later on Overture released an update which fixed the problem.
 
 {|
@@ -232,14 +258,14 @@ The initial version of the Overture firmware which we used had a bug, which caus
 || 4.9.3.1 || No issue
 |}
 
-====MRV====
+====6.2 MRV====
 The MRV device that we use currently has an issue, which does not correctly display the MA name correctly when querying it in SNMP. Instrad of displaying the name, it displays the oid leaf index of the MA. This still needs to be further investigated.
  
-====Ciena MIB problem====
+====6.3 Ciena MIB problem====
 
 During implementation it was discovered that the WWP-LEOS-CFM-MIB.my did not response to SNMP queries. It turned out that our MEP IDs were higher than 100. This was in conflict with the wwpLeosCfmRemoteMEPID range value defined in the MIB. This was set to 'Unsigned32 (1..100)' at line 2959. When it was adjusted to 'Unsigned32 (1..8192)'. SNMP response messages were received normally.
 
-====Cacti template import issue====
+====6.4 Cacti template import issue====
 
 If you get the error in subject importing a template, simply edit <code>/var/www/cacti/include/global_array.php</code>, at line 558 add a comma at the end
 <code>"0.8.7i" => "0023",</code>
@@ -248,8 +274,39 @@ and after it add a new line
 This should resolve the problem.
 
 
-===6. SNMP / OAM configuration example for Ciena 3960===
-===7. SNMP / OAM configuration example for Overture 24===
+===7. Configuration examples ===
+====7.1 SNMP / OAM configuration for Ciena 3960====
+====7.2 SNMP / OAM configuration example for Overture 24====
+====7.3 Netconf / OAM configuration example for Juniper EX4200====
+```shell
+{master:0}[edit protocols oam ethernet connectivity-fault-management]
+erikr@ex4200# show
+maintenance-domain md7 {
+    level 7;
+    maintenance-association TNCDEMO {
+        continuity-check {
+            interval 100ms;
+            port-status-tlv;
+            interface-status-tlv;
+        }                               
+        mep 888 {
+            interface ge-0/0/0.0 vlan-id 1235;
+            direction down;
+            auto-discovery;
+        }
+    }
+}
+
+erikr@ex4200# show maintenance-domain md7 | display set 
+set protocols oam ethernet connectivity-fault-management maintenance-domain md7 level 7
+set protocols oam ethernet connectivity-fault-management maintenance-domain md7 maintenance-association TNCDEMO continuity-check interval 100ms
+set protocols oam ethernet connectivity-fault-management maintenance-domain md7 maintenance-association TNCDEMO continuity-check port-status-tlv
+set protocols oam ethernet connectivity-fault-management maintenance-domain md7 maintenance-association TNCDEMO continuity-check interface-status-tlv
+set protocols oam ethernet connectivity-fault-management maintenance-domain md7 maintenance-association TNCDEMO mep 888 interface ge-0/0/0.0
+set protocols oam ethernet connectivity-fault-management maintenance-domain md7 maintenance-association TNCDEMO mep 888 interface vlan-id 1235
+set protocols oam ethernet connectivity-fault-management maintenance-domain md7 maintenance-association TNCDEMO mep 888 direction down
+set protocols oam ethernet connectivity-fault-management maintenance-domain md7 maintenance-association TNCDEMO mep 888 auto-discovery
+```
 
 ===8. Tested equipment===
 
@@ -262,7 +319,9 @@ This should resolve the problem.
 |-
 ||MRV OptiSwitch 904 || 2_1_9B || http://www.mrv.com/product/MRV-OS-OS904-MBH
 |-
-|| Overture-24 || AEN_4.9.1<br>AEN_4.9.3.2.1 (issue found!)<br>AEN_4.9.3.1 || tbd.
+|| Overture-24 || AEN_4.9.1<br>AEN_4.9.3.2.1 (issue found!)<br>AEN_4.9.3.1 || http://www.overturenetworks.com/carrier-ethernet
+|-
+|| Juniper EX4200 || Junos 12.2R1.8 || http://www.juniper.net/us/en/products-services/switching/ex-series/ex4200/
 |}
 
 ===9. terms and abbreviations===
@@ -272,8 +331,8 @@ This should resolve the problem.
 *Icinga, Why a fork: https://www.icinga.org/faq/why-a-fork/
 *Icinga Quickstart guide: http://docs.icinga.org/latest/en/quickstart-icinga.html
 *Cacti manual http://www.cacti.net/downloads/docs/html/index.html
-
-*ITU - T G.8013/Y.1731 OAM functions and mechanisms for Ethernet based networks http://www.itu.int/rec/dologin_pub.asp?lang=e&id=T-REC-Y.1731-201107-I!!PDF-E&type=items
-
-*IEEE Std 802.1agTM-2007 IEEE Standard for Local and metropolitan area networks; Virtual Bridged Local Area Networks Amendment 5: Connectivity Fault Management http://standards.ieee.org/getieee802/download/802.1ag-2007.pdf
+*ITU - T G.8013/Y.1731 OAM functions and mechanisms for Ethernet based networks:   http://www.itu.int/rec/dologin_pub.asp?lang=e&id=T-REC-Y.1731-201107-I!!PDF-E&type=items
+*IEEE Std 802.1agTM-2007 IEEE Standard for Local and metropolitan area networks; Virtual Bridged Local Area Networks Amendment 5: Connectivity Fault Management:  http://standards.ieee.org/getieee802/download/802.1ag-2007.pdf
+* Day One: Navigating The Junos XML Hierarchy:  http://www.juniper.net/us/en/community/junos/training-certification/day-one/automation-series/junos-xml-hierarchy/
+* Juniper ITU-T Y.1731 Ethernet Service OAM Feature Guide for Routing Devices: http://www.juniper.net/techpubs/en_US/junos13.2/information-products/pathway-pages/config-guide-network-interfaces/ethernet-itu-t-y-1731-ethernet-service-oam.pdf
 
