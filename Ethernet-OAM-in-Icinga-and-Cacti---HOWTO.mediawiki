@@ -258,7 +258,6 @@ This example configuration file has four elements:
 ====eth-oam.cfg Example configuration file====
 ```shell
 # HOST DEFINITIONS
-
 define host{
     use                   generic-switch                     ; Inherit default values from a template
     host_name             nge-2.lighthouse.sara.nl           ; The name we're giving to this switch
@@ -276,14 +275,12 @@ define host{
 }
 
 # HOST GROUP DEFINITIONS
-
 define hostgroup{
    hostgroup_name         TNC2013_DEMO                       ; The name of the hostgroup
    alias                  TNC2013 DEMO                       ; Long name of the group
 }
 
 # SERVICE DEFINITIONS
-
 define service{
    use                    generic-service                    ; Inherit values from a template
    host_name              oam-nid1.lighthouse.sara.nl        ; The name of the host the service is associated with
@@ -303,7 +300,6 @@ define service{
 }
 
 # CHECKCOMMAND DEFINITIONS
-
 define command {
     command_name          check_cfm_state_ciena
     command_line          $USER1$/plugins-sara/check_cfm_state_ciena.py -v 2 -c $ARG1$ -m $ARG2$ $HOSTADDRESS$
@@ -314,8 +310,6 @@ define command {
    command_line           $USER1$/plugins-sara/check_cfm_state_8021ag.py -c $ARG1$ -m $ARG2$ $HOSTADDRESS$
 }
 ```
-
-
 
 ===5. Cacti template.===
  a. The short way: import the template
