@@ -64,7 +64,7 @@ It will detect if there are any of the alarm flags set, and if the port and inte
 The scripts do not provide continuous checking of the CCM state, since the nature of Icinga is to poll only once in a while.
 This means if there is an alarm occurring just between two polls, this is not detected.
 
-There are currently three implementations of the script, which are functionally almost the same:
+There are currently three implementations of the script, which are functionally almost the same, but are used for different devices:
 
 *check_cfm_state_8021ag.py
 
@@ -73,11 +73,11 @@ It has been tested on a number of devices from different vendors.
 
 *check_cfm_state_ciena.py
 
-This implementation makes use of a more or less proprietary Ciena MIB. This MIB is not freely available and should be acquired from Ciena.
+This implementation makes use of a more or less proprietary Ciena MIB. This MIB is not freely available and should be obtained from Ciena.
 It has been tested on a Ciena 3960.
 
 *check_cfm_state_juniper.py
-This implementation supports the Juniper Ex4200 switch. It makes use of the Netconf protocol to retrieve OAM related information from the device. Juniper currently has no 802.1ag SNMP support. This is expected in Q2 2014.
+This implementation supports the Juniper Ex4200 switch. It makes use of the NETconf protocol to retrieve OAM related information from the device. Juniper currently has no 802.1ag SNMP support. This is expected in Q2 2014.
 
 ====3.3.1 Usage check_cfm_state_8021ag.py and check_cfm_state_ciena.py:====
 
@@ -115,7 +115,7 @@ Single MEP: <code>--mep 800</code><br>
 List of MEPs: <code>--mep 800,810,830</code><br>
 All MEPs: <code>--mep all</code><br>
 <br>
-You can also query all detected remote MEPs using the <code>--mep all</code> option. This will detect the status of all found meps. However if the plugin cannot retrieve data for one of the meps, it will not generate any 'NO DATA' message, since the MEP was not specifically mentioned.                      
+You can also query all detected remote MEPs using the <code>--mep all</code> option. This will detect the status of all discovered remote meps. However if the plugin cannot retrieve data for one of the meps, it will not generate any 'NO DATA' message, since the MEP was not specifically mentioned.                      
 This option is mandatory.<br>
 
 ====3.3.2 Usage check_cfm_state_juniper.py:====
@@ -135,12 +135,32 @@ Options:
   -m LIST, --mep=LIST   comma separated list to specify remote MEPs to
                         monitor, (all = all available MEPs)
 ```
+<code>-h / --help</code>
+This option shows the above listed help message.
 
+<code>-P / --port</code>
+This option allows you to override the default port for SSH (TCP port 22).
 
-====3.3.3 Results:====
+<code>-u / --username</code>
+This option is used to specify the SSH username for Netconf. This option is mandatory.
+
+<code>-p / --password</code>
+This option is used to specify the SSH password for Netconf. Alternatively you can use a remotely stored SSH key. In this case the password can be ommited.
+
+<code>-m / --mep</code>
+This option allows you to specify a single or a list of remote MEPs which should be monitored by the plugin. A list can be created by using commas between the individual meps:<br>
+
+Single MEP: <code>--mep 800</code><br>
+List of MEPs: <code>--mep 800,810,830</code><br>
+All MEPs: <code>--mep all</code><br>
+<br>
+You can also query all detected remote MEPs using the <code>--mep all</code> option. This will detect the status of all discovered remote meps. However if the plugin cannot retrieve data for one of the meps, it will not generate any 'NO DATA' message, since the MEP was not specifically mentioned.                      
+This option is mandatory.<br>
+
+====3.3.3 Output of continuity check scripts====
 When the script finishes it will return an errorstate code which is used by Icinga to detect the service state.
-The script will return 0 ('OK') if there are no issues. The script wil return 1 ('WARNING') if there are problems detected with one ore more MEPs.
- 
+The script will return 0 ('OK') if there are no issues. The script wil return 1 ('WARNING') if there are problems detected with one or more MEPs.
+
 Result without issues:
 ```shell
 $ ./check_cfm_state_8021ag.py -c TNCDEMO -m 875 10.0.102.99
