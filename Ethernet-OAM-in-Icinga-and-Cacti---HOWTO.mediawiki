@@ -54,8 +54,26 @@ on Ubuntu / Debian:
 
 The Ethernet OAM Icinga plugin consists of a number of scripts, which can be used to check several OAM features of supported devices. 
 
+Overview:
+{|
+|| Name	||	Functionality || Supported platform || Method					
+|-
+||check_cfm_state_8021ag.py	|| check CCM state ||Any 8021.ag supported device || SNMP standardized MIB
+|-
+||check_cfm_state_ciena.py || check CCM state || Ciena || SNMP proprietory MIB
+|-
+||check_cfm_state_juniper.py || check CCM state || Juniper || Netconf
+|-
+||check_ethping || check LBR/LBM || Any 8021.ag supported device || dot1ag utils 
+|-
+||check_ethtrace || check LTR/LTM ||	Any 8021.ag supported device  || dot1ag utils 
+|}
+
+
+
+
 ====3.1 Loopback message check script====
-The check_ethping script can be used to send loopback requests to remote hosts and monitor the results.
+The check_ethping script can be used to send loopback requests (LBR) to remote hosts and monitor the results (LBM).
 It is actually a wrapper script for the dot1ag-utils ethping utility.
 
 ====3.1.1 Usage check_ethping.py====
@@ -393,6 +411,75 @@ The following devices were tested succesfully. It does not mean that other versi
 
 ===9. terms and abbreviations===
 
+{|
+|| Acronym || Descriptor
+|-
+|| AIS || Alarm Indication Signals
+|-
+|| CCM || Continuity Check Messages
+|-
+|| CFM || Connectivity Fault Management
+|-
+|| CoS || Class of Service
+|-
+|| DM || Delay Measurement
+|-
+|| DMM || Delay Measurement Message
+|-
+|| DMR || Delay Measurement Response
+|-
+|| EISS || Enhanced Internal Sublayer Service
+|-
+|| FD || Frame Delay
+|- 
+|| FDV || Frame Delay Variation
+|-
+|| FLR || Frame Loss Ratio
+|-
+|| IEEE || Institute of Electrical and Electronic Engineers
+|-
+|| IETF || Internet Engineering Task Force
+|-
+|| ITU || International Telecommunications Union
+|-
+|| LBM || Loopback Message
+|-
+|| LM || Loss Measurement
+|-
+|| LMM || Loss Measurement Request
+|-
+|| LMR || Loss Measurement Reply
+|-
+|| LRM || Loopback Reply Message
+|- 
+|| LTM || Linktrace Message
+|-
+|| LTR || Linktrace Replay Message
+|-
+|| MA || Maintenance Association
+|-
+|| MAC || Medium Access Control
+|-
+|| MEG || Maintenance Entity Group
+|-
+|| MEP || Maintenance End Point
+|-
+|| MIP || Maintenance Intermediate Point
+|-
+|| ms || Millisecond
+|-
+|| OAM || Operations, Administration and Maintenance
+|-
+|| RDI || Remote Defect Indication
+|-
+|| SNMP || Simple Network Management Protocol
+|-
+|| TLV || Time, Length, Value
+|- 
+|| VID || VLAN ID
+|- 
+|| VLAN || Virtual Local Area Network
+|}
 ===10. references.===
 
 *Icinga, Why a fork: https://www.icinga.org/faq/why-a-fork/
