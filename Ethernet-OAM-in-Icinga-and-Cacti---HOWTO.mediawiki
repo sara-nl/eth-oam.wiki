@@ -54,7 +54,46 @@ on Ubuntu / Debian:
 
 The Ethernet OAM Icinga plugin consists of a number of scripts, which can be used to check several OAM features of supported devices. 
 
-====3.1 Loopback check script====
+====3.1 Loopback message check script====
+The check_ethping script can be used to send loopback requests to remote hosts and monitor the results.
+It is actually a wrapper script for the dot1ag-utils ethping utility.
+
+====3.1.1 Usage check_ethping.py====
+```shell
+$ ./check_ethping.py  --help
+Usage: check_ethping.py [options] destination_MAC
+
+Options:
+  -h, --help            show this help message and exit
+  -i INTERFACE, --interface=INTERFACE
+                        interface to use
+  -v VLAN, --vlan=VLAN  vlan to query
+  -m MDLEVEL, --mdlevel=MDLEVEL
+                        OAM Maintentance Level
+  -c COUNT, --count=COUNT
+                        number of ethpings to send
+  -w WARN_ON_PACKETLOSS, --warn_on_packetloss=WARN_ON_PACKETLOSS
+                        Return warning on packetloss 1=yes 0=no (default=1)
+```
+<code>-h / --help</code>
+This option shows the above listed help message.
+
+<code>-i / --interface</code>
+This option specifies the interface to use when sending loopback requests.
+
+<code>-v / --vlan</code>
+This option specifies the vlan in which the destination address is present.
+
+<code>-m / --mdlevel</code>
+This option specifies management domain level of the destination address.
+
+<code>-c / --count</code>
+This option specifies the amount of loop back requests to be sent.
+
+<code>-w / --count</code>
+This option specifies if a warning should be returned, in case that some loopback messages are not received back. Normally the script only generates a warning if all packets are not returned.
+
+====3.1.2 Output of loopback message check script====
 tbd
 ====3.2 Linktrace check script====
 tbd
