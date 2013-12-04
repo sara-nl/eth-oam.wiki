@@ -443,8 +443,6 @@ The following devices were tested succesfully. It does not mean that other versi
 |-
 || DMR || Delay Measurement Response
 |-
-|| EISS || Enhanced Internal Sublayer Service
-|-
 || FD || Frame Delay
 |- 
 || FDV || Frame Delay Variation
@@ -487,9 +485,13 @@ The following devices were tested succesfully. It does not mean that other versi
 |-
 || OAM || Operations, Administration and Maintenance
 |-
+|| PHP || PHP: Hypertext Preprocessor
+|-
 || RDI || Remote Defect Indication
 |-
 || RTA || Round Trip Average
+|-
+|| RRD || Round Robin Database
 |-
 || SNMP || Simple Network Management Protocol
 |-
