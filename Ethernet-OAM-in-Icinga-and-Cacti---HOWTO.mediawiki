@@ -94,7 +94,7 @@ Options:
   -i INTERFACE, --interface=INTERFACE
                         interface to use
   -v VLAN, --vlan=VLAN  vlan to query
-  -m MDLEVEL, --mdlevel=MDLEVEL
+  -l MDLEVEL, --mdlevel=MDLEVEL
                         OAM Maintentance Level
   -c COUNT, --count=COUNT
                         number of ethpings to send
@@ -110,7 +110,7 @@ This option specifies the interface to use when sending loopback requests.
 <code>-v / --vlan</code>
 This option specifies the vlan in which the destination address is present.
 
-<code>-m / --mdlevel</code>
+<code>-l / --mdlevel</code>
 This option specifies management domain level of the destination address.
 
 <code>-c / --count</code>
@@ -122,7 +122,64 @@ This option specifies if a warning should be returned, in case that some loopbac
 ====3.1.2 Output of loopback message check script====
 tbd
 ====3.2 Linktrace check script====
-tbd
+The check_ethtrace script can be used to execute a linktrace request (LTR) to a MAC address.
+It will return the number of hops that it took to reach the MAC address. The script can be optionally be configured to expect a specific number of hops, or a specific path that needs to be taken to reach a MAC address. 
+
+====3.2.1 Usage check_trace.py====
+```shell
+$ sudo ./check_ethtrace.py --help
+Usage: check_ethtrace.py [options] destination_MAC
+
+Options:
+  -h, --help            show this help message and exit
+  -i INTERFACE, --interface=INTERFACE
+                        interface to use
+  -v VLAN, --vlan=VLAN  vlan to query
+  -l MDLEVEL, --mdlevel=MDLEVEL
+                        OAM Maintentance Level
+  --hops=HOPS           Allowed number of hops (number or range eg. 2:3)
+  --mac_path=MACPATH    Specified trace path (use comma separated mac
+                        addresses)
+```
+<code>-h / --help</code>
+This option shows the above listed help message.
+
+<code>-i / --interface</code>
+This option specifies the interface to use when sending loopback requests.
+
+<code>-v / --vlan</code>
+This option specifies the vlan in which the destination address is present.
+
+<code>-l / --mdlevel</code>
+This option specifies management domain level of the destination address.
+
+<code>--hops</code>
+This option specifies a number of expected hops that the linktrace will take. If the result doesn't match the configured hop count, it will return a WARNING.<br>
+The hop count can also be configured as a range of minimum and maximum hops. This can be done with the following syntax: <code>--hops 2:4 </code>. This means minimum allowed hops is 2, maximum allowed hops is 4.
+
+<code>--mac_path</code>
+With this option you can specify spectif path of mac addresses, which is to be axpected as the result of the linktrace request. If the path doesn't match, it will return a warning.<br>
+The format is <code>--mac_path 11:22:33:44:55:66,aa:bb:cc:dd:ee:ff,99:88:77:66:55:44</code>
+
+====3.2.3 Output of link trace check script====
+When the script finishes it will return an errorstate code which is used by Icinga to detect the service state.
+The script will return 0 ('OK') if there are no issues. The script wil return 1 ('WARNING') if there are problems detected.
+
+Normal result:
+```shell
+$./check_ethtrace.py -i em1.1235 -l 7 -v 1235 --hops 1:2  aaaa.bbbb.cccc
+[sudo] password for erikr: 
+ETHTRACE aaaa.aaaa.aaaa OK - hops = 2 
+```
+
+Result with wrong hopcount:
+tbd.
+
+Result with wrong MAC path:
+tbd.
+
+
+
 ====3.3 Continuity check script====
 The check_cfm_state scripts can be used to monitor the state of CCM messages, related to specific MEPs.
 It will detect if there are any of the alarm flags set, and if the port and interface TLVs are 'Up'.
