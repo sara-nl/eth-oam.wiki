@@ -124,8 +124,18 @@ This option specifies if a warning should be returned, in case that some loopbac
 ====3.1.2 Output of loopback message check script====
 tbd
 ====3.2 Linktrace check script====
-The check_ethtrace script can be used to execute a linktrace request (LTR) to a MAC address.
+The check_ethtrace script can be used to execute a linktrace request (LTR) to a MAC address.<br>
+It is actually a wrapper script for the dot1ag-utils ethping utility.<br>
 It will return the number of hops that it took to reach the MAC address. The script can be optionally be configured to expect a specific number of hops, or a specific path that needs to be taken to reach a MAC address. 
+The ethping and ethtrace utility require sudo permissions to execute. <br>
+To avoid a password prompt when executing the script, it is possible to add the ethping command to the sudoers file. This can be accomplished by executing the <code>visudo</code> tool.<br>
+the following lines should be added:<br>
+```shell
+<user> ALL=NOPASSWD: /usr/local/bin/ethping
+<user> ALL=NOPASSWD: /usr/local/bin/ethtrace
+```
+where <code><user></code> is the username that will be used to execute the command (eg. icinga).<br>
+
 
 ====3.2.1 Usage check_trace.py====
 ```shell
