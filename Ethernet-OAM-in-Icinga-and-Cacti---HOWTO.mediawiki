@@ -119,10 +119,21 @@ This option specifies management domain level of the destination address.
 This option specifies the amount of loop back requests to be sent.
 
 <code>-w / --count</code>
-This option specifies if a warning should be returned, in case that some loopback messages are not received back. Normally the script only generates a warning if all packets are not returned.
+This option specifies if a warning should be returned, in case of packet-loss of loopback messages. Normally the script only generates a warning if all packets are lost.
 
 ====3.1.2 Output of loopback message check script====
-tbd
+
+Normal result:
+```shell
+$ check_ethping.py -i em1.1235 -l 7 -v 1235 aa:aa:bb:bb:cc:cc
+PING aa:aa:bb:bb:cc:cc OK - Packet loss = 0%, RTA = 7.8806 ms
+```
+MAC address unreachable:
+```shell
+$ check_ethping.py -i em1.1235 -l 7 -v 1235 aa:aa:bb:bb:cc:cc
+PING aa:aa:bb:bb:cc:cc CRITICAL - Packet loss = 100%, RTA = 0.0000 ms
+```
+
 ====3.2 Linktrace check script====
 The check_ethtrace script can be used to execute a linktrace request (LTR) to a MAC address.<br>
 It is actually a wrapper script for the dot1ag-utils ethping utility.<br>
@@ -179,18 +190,21 @@ The script will return 0 ('OK') if there are no issues. The script wil return 1 
 
 Normal result:
 ```shell
-$./check_ethtrace.py -i em1.1235 -l 7 -v 1235 --hops 1:2  aaaa.bbbb.cccc
-[sudo] password for erikr: 
-ETHTRACE aaaa.aaaa.aaaa OK - hops = 2 
+$./check_ethtrace.py -i em1.1235 -l 7 -v 1235 --hops 1:2  aa:aa:bb:bb:cc:cc
+ETHTRACE aa:aa:bb:bb:cc:cc OK - hops = 2 
 ```
 
 Result with wrong hopcount:
-tbd.
+```shell
+$ check_ethtrace.py -i em1.1235 -l 7 -v 1235 --hops 3 bb:bb:bb:bb:bb:bb
+ETHTRACE bb:bb:bb:bb:bb:bb WARNING - hops = 2 -- Invalid hop count (configured: 3 detected: 2)
+```
 
 Result with wrong MAC path:
-tbd.
-
-
+```shell
+$ check_ethtrace.py -i em1.1235 -l 7 -v 1235 --mac_path aa:aa:aa:aa:aa:aa,bb:bb:bb:bb:bb:bb bb:bb:bb:bb:bb:bb
+ETHTRACE b0a8.6e0d.1f03 WARNING - hops = 2 -- Wrong path detected (configured: aa:aa:aa:aa:aa:aa,bb:bb:bb:bb:bb:bb  detected: 11:11:11:11:11:11,bb:bb:bb:bb:bb:bb)
+```
 
 ====3.3 Continuity check script====
 The check_cfm_state scripts can be used to monitor the state of CCM messages, related to specific MEPs.
