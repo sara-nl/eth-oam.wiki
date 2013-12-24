@@ -642,6 +642,9 @@ The following devices were tested succesfully. It does not mean that other versi
 *Cacti manual http://www.cacti.net/downloads/docs/html/index.html
 *ITU - T G.8013/Y.1731 OAM functions and mechanisms for Ethernet based networks:   http://www.itu.int/rec/dologin_pub.asp?lang=e&id=T-REC-Y.1731-201107-I!!PDF-E&type=items
 *IEEE Std 802.1agTM-2007 IEEE Standard for Local and metropolitan area networks; Virtual Bridged Local Area Networks Amendment 5: Connectivity Fault Management:  http://standards.ieee.org/getieee802/download/802.1ag-2007.pdf
-* Day One: Navigating The Junos XML Hierarchy:  http://www.juniper.net/us/en/community/junos/training-certification/day-one/automation-series/junos-xml-hierarchy/
+* Juniper Day One: Navigating The Junos XML Hierarchy:  http://www.juniper.net/us/en/community/junos/training-certification/day-one/automation-series/junos-xml-hierarchy/
 * Juniper ITU-T Y.1731 Ethernet Service OAM Feature Guide for Routing Devices: http://www.juniper.net/techpubs/en_US/junos13.2/information-products/pathway-pages/config-guide-network-interfaces/ethernet-itu-t-y-1731-ethernet-service-oam.pdf
+* Juniper NETconf client: https://github.com/Juniper/ncclient
+* SURFnet Dot1ag-utils: https://svn.surfnet.nl/trac/dot1ag-utils/wiki
+
 
