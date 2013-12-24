@@ -443,9 +443,11 @@ The Overture ISG 24 can be configured through CLI or webGUI.
 ====7.3 Netconf / OAM configuration example for Juniper EX4200====
 This example creates a MEP with number 888 in the maintenance domain md7 with association TNCDEMO.
 It sens out CCM frames in an interval of 100 milliseconds. It also transmits the port-status and interface-status TLVs.
+In the performance-monitoring section a DMM sla-iterator-profile is configured. This is assigned to a MEP and provides DMM delay and measurement statistics.
+
 ```shell
 {master:0}[edit protocols oam ethernet connectivity-fault-management]
-erikr@ex4200# show
+user@ex4200# show
 maintenance-domain md7 {
     level 7;
     maintenance-association TNCDEMO {
@@ -458,11 +460,22 @@ maintenance-domain md7 {
             interface ge-0/0/0.0 vlan-id 1235;
             direction down;
             auto-discovery;
+            remote-mep 810 {
+                 sla-iterator-profile il;
+            }
+        }
+    }
+}
+performance-monitoring {
+    sla-iterator-profiles {
+        il {
+            measurement-type two-way-delay;
         }
     }
 }
 
-erikr@ex4200# show maintenance-domain md7 | display set 
+
+user@ex4200# show maintenance-domain md7 | display set 
 set protocols oam ethernet connectivity-fault-management maintenance-domain md7 level 7
 set protocols oam ethernet connectivity-fault-management maintenance-domain md7 maintenance-association TNCDEMO continuity-check interval 100ms
 set protocols oam ethernet connectivity-fault-management maintenance-domain md7 maintenance-association TNCDEMO continuity-check port-status-tlv
@@ -471,11 +484,14 @@ set protocols oam ethernet connectivity-fault-management maintenance-domain md7 
 set protocols oam ethernet connectivity-fault-management maintenance-domain md7 maintenance-association TNCDEMO mep 888 interface vlan-id 1235
 set protocols oam ethernet connectivity-fault-management maintenance-domain md7 maintenance-association TNCDEMO mep 888 direction down
 set protocols oam ethernet connectivity-fault-management maintenance-domain md7 maintenance-association TNCDEMO mep 888 auto-discovery
+set protocols oam ethernet connectivity-fault-management performance-monitoring sla-iterator-profiles il measurement-type two-way-delay
+set protocols oam ethernet connectivity-fault-management maintenance-domain md7 maintenance-association TNCDEMO mep 888 remote-mep 810 sla-iterator-profile il
+
 ```
 There are various CLI commands to monitor the state of the MEP.
 This is an example of a commonly used command:
 ```shell
-erikr@ex4200> show oam ethernet connectivity-fault-management mep-database maintenance-domain md7 maintenance-association TNCDEMO remote-mep 875 
+user@ex4200> show oam ethernet connectivity-fault-management mep-database maintenance-domain md7 maintenance-association TNCDEMO remote-mep 875 
 Maintenance domain name: md7, Format: string, Level: 7
   Maintenance association name: TNCDEMO, Format: string
   Continuity-check status: enabled, Interval: 100ms
@@ -490,6 +506,35 @@ Maintenance domain name: md7, Format: string, Level: 7
     Remote defect indication: true
     Port status TLV: up
     Interface status TLV: up
+```
+
+To review DMM measurement statistics of a sla-iterator-profile, try the following example:
+```shell
+user@ex4200> show oam ethernet connectivity-fault-management sla-iterator-statistics maintenance-domain md3 maintenance-association vpls1000 local-mep 812 remote-mep 810 sla-iterator il 
+Iterator statistics:
+  Maintenance domain: md3, Level: 3 
+  Maintenance association: vpls1000, Local MEP id: 812 
+  Remote MEP id: 810, Remote MAC address: 00:15:ad:10:21:7f 
+  Iterator name: il, Iterator Id: 1 
+  Iterator cycle time: 1000ms, Iteration period: 2000 cycles 
+  Iterator status: running, Infinite iterations: true
+  Reset reason: none
+  Iterator delay measurement statistics:
+    Calculation weight: Delay: 1, Delay variation: 1
+    DMM sent                                         : 341316
+    DMM skipped for threshold hit                    : 0
+    DMM skipped for threshold hit window             : 0
+    DMR received                                     : 341316
+    DMR out of sequence                              : 0
+    DMR received with invalid time stamps            : 0
+    Average two-way delay                            : 257 usec
+    Average two-way delay variation                  : 36 usec
+    Average one-way forward delay variation          : 32 usec
+    Average one-way backward delay variation         : 51 usec
+    Weighted average two-way delay                   : 264 usec
+    Weighted average two-way delay variation         : 27 usec
+    Weighted average one-way forward delay variation : 29 usec
+    Weighted average one-way backward delay variation: 56 usec
 ```
 ===8. Tested equipment===
 
