@@ -1,1 +1,1 @@
-Welcome to the eth-oam wiki!
+See [Ethernet OAM in Icinga and Cacti HOWTO](Ethernet-OAM-in-Icinga-and-Cacti---HOWTO)
