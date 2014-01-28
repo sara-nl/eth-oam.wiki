@@ -34,7 +34,7 @@ For the Ciena version of the plugin, the following MIB is required:<br>
 
 *WWP-LEOS-CFM-MIB.my
 
-Unfortunately this MIB is not available publicly.
+This MIB can be found at: http://www.observium.org/svn/observer/trunk/mibs/wwp/WWP-LEOS-CFM-MIB.my <br>
  
 copy necessary mibs to <code>/usr/share/mibs/site</code> or any other directory which is accessible by Icinga and net-snmp.
 
