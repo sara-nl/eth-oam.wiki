@@ -121,10 +121,10 @@ This option specifies the vlan in which the destination address is present.
 This option specifies management domain level of the destination address.
 
 <code>-c / --count</code>
-This option specifies the amount of loop back requests to be sent.
+This option specifies the amount of loop back requests to be sent. The default is 5 requests.
 
-<code>-w / --count</code>
-This option specifies if a warning should be returned, in case of packet-loss of loopback messages. Normally the script only generates a warning if all packets are lost.
+<code>-w / --warn_on_packetloss</code>
+This option specifies if a warning should be returned, in case of packet-loss of loopback messages. Normally the script only generates a warning if all packets are lost. You can use the following settings: 1=yes 0=no (default=1)
 
 ====3.1.2 Output of loopback message check script====
 
