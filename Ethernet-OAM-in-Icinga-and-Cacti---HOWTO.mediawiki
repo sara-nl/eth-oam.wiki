@@ -442,7 +442,155 @@ This should resolve the problem.
 
 
 ===7. Configuration examples ===
+
 ====7.1 SNMP / OAM configuration for Ciena 3960====
+
+Creating a MEP
+```
+NGE-1> cfm enable
+NGE-1> cfm service create vlan 2003 name vpls2003 md md2 ma-name-string vpls2003
+NGE-1> cfm service enable service vpls2003
+NGE-1> cfm mep create service vpls2003 port 2 type down mepid 851
+NGE-1> cfm mip create vlan 2003 port 2 level 2
+```
+Showing configured MEP's
+```
+NGE-1> cfm mep show
++-------------------------------- CFM MEPs ---------------------------------+
+|                |        |    |     |    |                 |Admin|CCM  |CCM|
+|Service         |Port    |Vid |Mepid|Type|   Mac Address   |State|State|Pri|
++----------------+--------+----|-----+----+-----------------+-----+-----+---+
+|SRS             |12      |2780|8000 |down|00:03:18:89:A3:2D|en   |on   |7  |
+|DMM             |9       |100 |1000 |down|00:03:18:89:A3:2A|en   |on   |7  |
+|vpls2003        |2       |2003|851  |down|00:03:18:89:A3:23|en   |on   |7  |
++----------------+--------+----|-----+----+-----------------+-----+-----+---+
+```
+Showing global CFM Information
+```
+NGE-1> cfm show
++------------ CFM GLOBAL CONFIGURATION -------------+
+| Parameter                     | Value             |
++-------------------------------+-------------------+
+| Admin State                   | Enabled           |
+| L2 Loop Detection State       | Disabled          |
+| Ethertype                     | 0x8902            |
+| Y1731 Ethertype               | 0x8902            |
+| Remote MEP Hold Time (ms)     | 10000             |
+| 802.1ad Strict Mode           | Off               |
+| MIP Level Enforcement         | On                |
+| MIP CCM Database Learning     | Enabled           |
+| VS Automatic MEP Creation     | On                |
+| Frames/sec Avail              | 1496              |
+| Loopback Default Count        | 1                 |
+| Loopback Default Interval (ms)| 100               |
+| Loopback Default Timeout (ms) | 5000              |
+| Source MAC For PBT CFM Frames | 00:03:18:89:A3:20 |
+| Frame Classification Mode     | Per Snet          |
+| Total Rx Frames               | 237262639          |
+| Total Tx Frames               | 280820416          |
++-------------------------------+-------------------+
+
++--------------- CFM GLOBAL RESOURCES ---------------+
+| Resource                       | Current | Maximum |
++--------------------------------+---------+---------+
+| CFM Frames per Second          | 504     | 2000    |
+| CFM Maintenance Domains        | 9       | 538     |
+| CFM Service's                  | 4       | 530     |
+| CFM MEP's                      | 3       | 530     |
+| CFM Remote MEP's/MIP-CCM-DB    | 13      | 8192    |
+| CFM CCM History's              | 0       | 256     |
+| CFM Stack's                    | 8       | 4096    |
+| CFM Port's                     | 12      | 18      |
++--------------------------------+---------+---------+
+```
+
+Showing md information
+```
+NGE-1> cfm md show 
++------------------------ CFM MAINTENANCE DOMAINS ------------------------+
+|Level |Management Name             |Services|MD Name                     |
++------+----------------------------+--------+----------------------------|
+|0     |md0                         |0       |md0                         |
+|1     |md1                         |0       |md1                         |
+|2     |md2                         |2       |md2                         |
+|3     |md3                         |0       |md3                         |
+|4     |EthernetSandbox             |1       |EthernetSandbox             |
+|5     |md5                         |0       |md5                         |
+|6     |md6                         |0       |md6                         |
+|7     |md7                         |0       |md7                         |
+|3     |DMM-test                    |1       |DMM-test                    |
++------+----------------------------+--------+----------------------------|
+```
+Showing created services
+```
+NGE-1> cfm service show 
++--------------------------------------- CFM SERVICES ---------------------------------------+
+|                |    |                               |    |   |   | MEPs  | Service Faults  |
+|Name            |Type|Service Network                |Vid |Lvl|Adm|Loc|Rem|XC|CC|RM|MS|RD|IS|
++----------------+----+-------------------------------+----+---+---+---+---+--+--+--+--+--+--+
+|SRS             |VLAN|HPDMnet-8021ag                 |2780|4  |en |1  |0  |  |  |  |  |  |X |
+|DMM             |VLAN|y1731-test                     |100 |3  |en |1  |1  |  |  |  |  |  |  |
+|vpls2003        |VLAN|nge1-nge2                      |2003|2  |en |1  |1  |  |X |X |  |  |  |
+|test800         |VLAN|nge1-nge2                      |2003|2  |en |0  |0  |  |  |  |  |  |X |
++----------------+----+-------------------------------+----+---+---+---+---+--+--+--+--+--+--+
+```
+Creating a MIP
+
+It is possible to configure a MIP on the Ciena 3960.
+```
+NGE-1> cfm mip create vlan 2002 port 2 level 3
+NGE-1> cfm mip create vlan 2001 port 9 level 3
+NGE-1> cfm mip create vlan 2002 port 12 level 3
+```
+
+
+showing configured MIP's
+```
+NGE-1> cfm mip show
++-------------------------- CFM MIPs --------------------------+
+| Service Instance |Vlan Id |Port    |Level |Mac Address       |
+|------------------+--------+--------+------+------------------|
+|GN3-JRA1JRA2-EthOAM|2001    |9       |3     |00:03:18:89:A3:2A |
+|GN3-JRA1JRA2-EthOAM-loop|2002    |2       |3     |00:03:18:89:A3:23 |
+|GN3-JRA1JRA2-EthOAM-loop|2002    |12      |3     |00:03:18:89:A3:2D |
+|nge1-nge2         |2003    |2       |2     |00:03:18:89:A3:23 |
+|------------------+--------+--------+------+------------------|
+```
+Showing the MIP database which contains info about received data from other MEP's
+```
+NGE-1> cfm mip-ccm-db enable
+NGE-1> cfm mip-ccm-db show 
+
++------------------------------ MIP CCM Database ------------------------------+
+|    |                 |        |Total    |     Last CCM Information           |
+|VLAN|   MAC Address   |Port    |CCM Rx   |Seq Num  |Time    |Lv|Mepid| PS |RDI|
++----+-----------------+--------+---------+---------+--------+--+-----+----+---|
+|2001|00:03:18:58:E8:E2|12      |103180   |35634028 |0       |3 |110  |Up  |   |
+|2001|64:87:88:58:C7:E8|12      |101552   |0        |0       |3 |410  |None|   |
+|2002|00:03:18:58:E8:E2|2       |103180   |35634028 |0       |3 |110  |Up  |   |
+|2002|00:15:AD:10:21:7F|2       |10421    |5445909  |0       |3 |800  |None|   |
+|2002|64:87:88:58:C7:E8|2       |101552   |0        |0       |3 |410  |None|   |
++----+-----------------+--------+---------+---------+--------+--+-----+----+---|
+```
+DMM measurements
+
+Enable delay measurements
+```
+NGE-1>  cfm delay send service vpls2001 mepid 861 count 100 repeat 0 local-mepid 860
+```
+Show active delay measurements
+```
+NGE-1> cfm delay show                                                               
++-------------------- MEP DELAY MEASUREMENT MESSAGE INFORMATION ---------------------+
+|                |Local|Remote           |    |   |   |            |            |Rep |
+|Service         |Mepid|Mac Address      |RMep|DMM|DMR|Delay in us |Jitter in us|Time|
++----------------+-----+-----------------+----+---+---+------------+------------+----+
+|vpls2001        |860  |00:03:18:86:0F:99|861 |95 |94 |Min:    2163|Min:       0|0   |
+|                |     |                 |    |   |   |Avg:    2216|Avg:      25|    |
+|                |     |                 |    |   |   |Max:    2278|Max:      71|    |
++----------------+-----+-----------------+----+---+---+------------+------------+----+
+```
+
 ====7.2 SNMP / OAM configuration example for Overture 24====
 The Overture ISG 24 can be configured through CLI or webGUI.
 ====7.3 Netconf / OAM configuration example for Juniper EX4200====
