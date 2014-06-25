@@ -57,7 +57,7 @@ The dot1ag-utils software package is an Open Source (new BSD License) implementa
 
 Dot1ag-utils is maintained by SURFnet. See for more information:
 https://svn.surfnet.nl/trac/dot1ag-utils/wiki
-===3. Icinga plugin documentation===
+===2. Icinga plugin documentation===
 
 The Ethernet OAM Icinga plugin consists of a number of scripts, which can be used to check several OAM features of supported devices. 
 
@@ -79,7 +79,7 @@ Overview:
 
 
 
-====3.1 Loopback message check script====
+====2.1 Loopback message check script====
 The check_ethping script can be used to send loopback requests (LBR) to remote hosts and monitor the results (LBM).<br>
 It is actually a wrapper script for the dot1ag-utils ethping utility.<br>
 The ethping and ethtrace utility require sudo permissions to execute. <br>
@@ -91,7 +91,7 @@ the following lines should be added:<br>
 ```
 where <code><user></code> is the username that will be used to execute the command (eg. icinga).<br>
 
-====3.1.1 Usage check_ethping.py====
+====2.1.1 Usage check_ethping.py====
 ```shell
 $ ./check_ethping.py  --help
 Usage: check_ethping.py [options] destination_MAC
@@ -126,7 +126,7 @@ This option specifies the amount of loop back requests to be sent. The default i
 <code>-w / --warn_on_packetloss</code>
 This option specifies if a warning should be returned, in case of packet-loss of loopback messages. Normally the script only generates a warning if all packets are lost. You can use the following settings: 1=yes 0=no (default=1)
 
-====3.1.2 Output of loopback message check script====
+====2.1.2 Output of loopback message check script====
 
 Normal result:
 ```shell
@@ -139,7 +139,7 @@ $ check_ethping.py -i em1.1235 -l 7 -v 1235 aa:aa:bb:bb:cc:cc
 PING aa:aa:bb:bb:cc:cc CRITICAL - Packet loss = 100%, RTA = 0.0000 ms
 ```
 
-====3.2 Linktrace check script====
+====2.2 Linktrace check script====
 The check_ethtrace script can be used to execute a linktrace request (LTR) to a MAC address.<br>
 It is actually a wrapper script for the dot1ag-utils ethping utility.<br>
 It will return the number of hops that it took to reach the MAC address. The script can be optionally be configured to expect a specific number of hops, or a specific path that needs to be taken to reach a MAC address. 
@@ -153,7 +153,7 @@ the following lines should be added:<br>
 where <code><user></code> is the username that will be used to execute the command (eg. icinga).<br>
 
 
-====3.2.1 Usage check_trace.py====
+====2.2.1 Usage check_trace.py====
 ```shell
 $ sudo ./check_ethtrace.py --help
 Usage: check_ethtrace.py [options] destination_MAC
@@ -189,7 +189,7 @@ The hop count can also be configured as a range of minimum and maximum hops. Thi
 With this option you can specify spectif path of mac addresses, which is to be axpected as the result of the linktrace request. If the path doesn't match, it will return a warning.<br>
 The format is <code>--mac_path 11:22:33:44:55:66,aa:bb:cc:dd:ee:ff,99:88:77:66:55:44</code>
 
-====3.2.3 Output of link trace check script====
+====2.2.3 Output of link trace check script====
 When the script finishes it will return an errorstate code which is used by Icinga to detect the service state.
 The script will return 0 ('OK') if there are no issues. The script wil return 1 ('WARNING') if there are problems detected.
 
@@ -211,7 +211,7 @@ $ check_ethtrace.py -i em1.1235 -l 7 -v 1235 --mac_path aa:aa:aa:aa:aa:aa,bb:bb:
 ETHTRACE b0a8.6e0d.1f03 WARNING - hops = 2 -- Wrong path detected (configured: aa:aa:aa:aa:aa:aa,bb:bb:bb:bb:bb:bb  detected: 11:11:11:11:11:11,bb:bb:bb:bb:bb:bb)
 ```
 
-====3.3 Continuity check script====
+====2.3 Continuity check script====
 The check_cfm_state scripts can be used to monitor the state of CCM messages, related to specific MEPs.
 It will detect if there are any of the alarm flags set, and if the port and interface TLVs are 'Up'.
 The scripts do not provide continuous checking of the CCM state, since the nature of Icinga is to poll only once in a while.
@@ -232,7 +232,7 @@ It has been tested on a Ciena 3960.
 *check_cfm_state_juniper.py
 This implementation supports the Juniper Ex4200 switch. It makes use of the NETconf protocol to retrieve OAM related information from the device. Juniper currently has no 802.1ag SNMP support. This is expected in Q2 2014.
 
-====3.3.1 Usage check_cfm_state_8021ag.py and check_cfm_state_ciena.py:====
+====2.3.1 Usage check_cfm_state_8021ag.py and check_cfm_state_ciena.py:====
 
 To see all possible flags, issue the `--help` option:
 ```shell
@@ -271,7 +271,7 @@ All MEPs: <code>--mep all</code><br>
 You can also query all detected remote MEPs using the <code>--mep all</code> option. This will detect the status of all discovered remote meps. However if the plugin cannot retrieve data for one of the meps, it will not generate any 'NO DATA' message, since the MEP was not specifically mentioned.                      
 This option is mandatory.<br>
 
-====3.3.2 Usage check_cfm_state_juniper.py:====
+====2.3.2 Usage check_cfm_state_juniper.py:====
 To see all possible flags, issue the `--help` option:
 ```shell
 $ ./check_cfm_state_juniper.py --help
@@ -310,7 +310,7 @@ All MEPs: <code>--mep all</code><br>
 You can also query all detected remote MEPs using the <code>--mep all</code> option. This will detect the status of all discovered remote meps. However if the plugin cannot retrieve data for one of the meps, it will not generate any 'NO DATA' message, since the MEP was not specifically mentioned.                      
 This option is mandatory.<br>
 
-====3.3.3 Output of continuity check scripts====
+====2.3.3 Output of continuity check scripts====
 When the script finishes it will return an errorstate code which is used by Icinga to detect the service state.
 The script will return 0 ('OK') if there are no issues. The script wil return 1 ('WARNING') if there are problems detected with one or more MEPs.
 
@@ -328,7 +328,7 @@ Remote MEP 2022 WARNING - Level 3 MAID: mdv2002_mav2002       -- Remote MEP Stat
 This shows that the remote MEP 2022 has a 'Remote MEP State Error'.
 <br>
 
-===4. Configuring Icinga to use the OAM plugin scripts===
+===3. Configuring Icinga to use the OAM plugin scripts===
 
 Icinga works with configuration files which contain the information needed to define monitoring services.<br>
 Configuration files can be added to the configuration directory of Icinga. The location differs per implementation.<br>
@@ -407,12 +407,12 @@ define command {
 }
 ```
 
-===5. Cacti template.===
+===4. Cacti template.===
  a. The short way: import the template
  b. Setup template manually
 
-===6. Some issues===
-====6.1 Overture 24====
+===5. Some issues===
+====5.1 Overture 24====
 The initial version of the Overture firmware which we used had a bug, which caused that no CCM messages were processed by the CPU. This was initially fixed by reverting to an older Firmware. Later on Overture released an update which fixed the problem.
 
 {|
@@ -425,14 +425,14 @@ The initial version of the Overture firmware which we used had a bug, which caus
 || 4.9.3.1 || No issue
 |}
 
-====6.2 MRV====
+====5.2 MRV====
 The MRV device that we use currently has an issue, which does not correctly display the MA name correctly when querying it in SNMP. Instrad of displaying the name, it displays the oid leaf index of the MA. This still needs to be further investigated.
  
-====6.3 Ciena MIB problem====
+====5.3 Ciena MIB problem====
 
 During implementation it was discovered that the WWP-LEOS-CFM-MIB.my did not response to SNMP queries. It turned out that our MEP IDs were higher than 100. This was in conflict with the wwpLeosCfmRemoteMEPID range value defined in the MIB. This was set to 'Unsigned32 (1..100)' at line 2959. When it was adjusted to 'Unsigned32 (1..8192)'. SNMP response messages were received normally.
 
-====6.4 Cacti template import issue====
+====5.4 Cacti template import issue====
 
 If you get the error in subject importing a template, simply edit <code>/var/www/cacti/include/global_array.php</code>, at line 558 add a comma at the end
 <code>"0.8.7i" => "0023",</code>
@@ -441,9 +441,9 @@ and after it add a new line
 This should resolve the problem.
 
 
-===7. Configuration examples ===
+===6. Configuration examples ===
 
-====7.1 SNMP / OAM configuration for Ciena 3960====
+====6.1 SNMP / OAM configuration for Ciena 3960====
 
 Creating a MEP
 ```
@@ -591,9 +591,9 @@ NGE-1> cfm delay show
 +----------------+-----+-----------------+----+---+---+------------+------------+----+
 ```
 
-====7.2 SNMP / OAM configuration example for Overture 24====
+====6.2 SNMP / OAM configuration example for Overture 24====
 The Overture ISG 24 can be configured through CLI or webGUI.
-====7.3 Netconf / OAM configuration example for Juniper EX4200====
+====6.3 Netconf / OAM configuration example for Juniper EX4200====
 This example creates a MEP with number 888 in the maintenance domain md7 with association TNCDEMO.
 It sens out CCM frames in an interval of 100 milliseconds. It also transmits the port-status and interface-status TLVs.
 In the performance-monitoring section a DMM sla-iterator-profile is configured. This is assigned to a MEP and provides DMM delay and measurement statistics.
@@ -689,7 +689,7 @@ Iterator statistics:
     Weighted average one-way forward delay variation : 29 usec
     Weighted average one-way backward delay variation: 56 usec
 ```
-===8. Tested equipment===
+===7. Tested equipment===
 
 The following devices were tested succesfully. It does not mean that other versions and other vendors will not work.
 
@@ -707,7 +707,7 @@ The following devices were tested succesfully. It does not mean that other versi
 || Juniper EX4200 || Junos 12.2R1.8 || http://www.juniper.net/us/en/products-services/switching/ex-series/ex4200/
 |}
 
-===9. terms and abbreviations===
+===8. Terms and abbreviations===
 
 {|
 || Acronym || Descriptor
@@ -786,7 +786,7 @@ The following devices were tested succesfully. It does not mean that other versi
 |- 
 || VLAN || Virtual Local Area Network
 |}
-===10. references.===
+===9. References ===
 
 *Icinga, Why a fork: https://www.icinga.org/faq/why-a-fork/
 *Icinga Quickstart guide: http://docs.icinga.org/latest/en/quickstart-icinga.html
