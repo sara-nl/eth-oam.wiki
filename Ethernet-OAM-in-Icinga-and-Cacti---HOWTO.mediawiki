@@ -412,6 +412,12 @@ define command {
 In the repository there are two files which make up the definitions of the data query ([https://github.com/sara-nl/eth-oam/blob/master/cacti/juniper_dmm.xml juniper_dmm.xml]), and the script which is used by the data query ([https://github.com/sara-nl/eth-oam/blob/master/cacti/juniper_dmm.py juniper_dmm.py]) . These need to be copied to your cacti resources/script_queries directory. This is part of your cacti installation, and is often located at /usr/share/cacti. 
 If you are using another directory for storing these files, you will have to manually adjust the XML Path for the data query to the corresponding directory. 
 
+Since the script uses NETCONF to query the eth-oam information from the device, it needs to authenticate before it  can retrieve the data. Therefore an additional file needs to be present in resources/script_queries directory, named [https://github.com/sara-nl/eth-oam/blob/master/cacti/netconf_auth netconf_auth]
+
+This file contains user/pass credentials per host in the format: <nowiki><host>:<user>:<password>:<netconf tcp port (optional)></nowiki>
+
+Multiple entries can be added using new lines. Unfortunately there is no support for ssh key-pairs currently.
+
 The graph and data query template for the Juniper are stored in the [https://github.com/sara-nl/eth-oam/blob/master/cacti/cacti_data_query_juniper_dmm_statistics.xml cacti_data_query_juniper_dmm_statistics.xml] file. This file can be imported using the import template function in Cacti. The Juniper DMM Data query is then ready to be added to your devices.
 
 ==== Importing Ciena templates ====
